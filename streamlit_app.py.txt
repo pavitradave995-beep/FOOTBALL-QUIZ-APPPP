@@ -1,0 +1,190 @@
+import streamlit as st
+import random
+
+# Make the app look nice
+st.set_page_config(
+    page_title="Football Master Quiz",
+    page_icon="⚽",
+    layout="wide"
+)
+
+# Add beautiful background
+st.markdown("""
+<style>
+    .stApp {
+        background: linear-gradient(135deg, #1a472a 0%, #0e2a1a 100%);
+    }
+    .quiz-card {
+        background: white;
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        margin: 20px 0;
+    }
+    .score-box {
+        background: linear-gradient(135deg, #ffcd4a, #ffb347);
+        border-radius: 15px;
+        padding: 15px;
+        text-align: center;
+        font-weight: bold;
+    }
+</style>
+""", unsafe_allow_html=True)
+
+# Setup game state
+if 'quiz_active' not in st.session_state:
+    st.session_state.quiz_active = False
+if 'score' not in st.session_state:
+    st.session_state.score = 0
+if 'questions' not in st.session_state:
+    st.session_state.questions = []
+if 'current_q' not in st.session_state:
+    st.session_state.current_q = 0
+
+# FOOTBALL QUESTIONS (50+ questions)
+QUESTIONS = [
+    {"question": "Which country won FIFA World Cup 2018?", "options": ["France", "Croatia", "Belgium", "England"], "correct": "France", "category": "World Cup"},
+    {"question": "Most Champions League titles?", "options": ["AC Milan", "Bayern Munich", "Liverpool", "Real Madrid"], "correct": "Real Madrid", "category": "UCL"},
+    {"question": "Premier League all-time top scorer?", "options": ["Wayne Rooney", "Alan Shearer", "Harry Kane", "Sergio Aguero"], "correct": "Alan Shearer", "category": "Premier League"},
+    {"question": "El Clasico is between?", "options": ["Atletico vs Real", "Barcelona vs Real", "Sevilla vs Betis", "Valencia vs Villarreal"], "correct": "Barcelona vs Real Madrid", "category": "La Liga"},
+    {"question": "Most Bundesliga titles?", "options": ["Dortmund", "Bayern Munich", "Hamburg", "Werder Bremen"], "correct": "Bayern Munich", "category": "Bundesliga"},
+    {"question": "'The Old Lady' is which club?", "options": ["AC Milan", "Inter Milan", "Juventus", "Roma"], "correct": "Juventus", "category": "Serie A"},
+    {"question": "Most Ballon d'Or wins?", "options": ["Ronaldo", "Messi", "Platini", "Cruyff"], "correct": "Lionel Messi", "category": "Players"},
+    {"question": "Erling Haaland's club (2024)?", "options": ["Dortmund", "Man City", "Real Madrid", "Bayern"], "correct": "Man City", "category": "Current Stars"},
+    {"question": "Football match length?", "options": ["80 min", "90 min", "100 min", "85 min"], "correct": "90 minutes", "category": "Rules"},
+    {"question": "'Theatre of Dreams' stadium?", "options": ["Anfield", "Old Trafford", "Emirates", "Stamford Bridge"], "correct": "Old Trafford", "category": "Stadiums"},
+    {"question": "Who won Ballon d'Or 2023?", "options": ["Haaland", "Mbappe", "Messi", "De Bruyne"], "correct": "Lionel Messi", "category": "Players"},
+    {"question": "Brazil's World Cup wins?", "options": ["3", "4", "5", "6"], "correct": "5", "category": "World Cup"},
+    {"question": "Most Premier League titles?", "options": ["Liverpool", "Man United", "Chelsea", "Man City"], "correct": "Man United", "category": "Premier League"},
+    {"question": "Real Madrid's home stadium?", "options": ["Camp Nou", "Wanda Metropolitano", "Bernabeu", "Mestalla"], "correct": "Bernabeu", "category": "Stadiums"},
+    {"question": "Who is 'King of Football'?", "options": ["Maradona", "Pele", "Messi", "Ronaldo"], "correct": "Pele", "category": "Players"},
+    {"question": "Most World Cup appearances?", "options": ["Messi", "Ronaldo", "Maradona", "Pele"], "correct": "Lionel Messi", "category": "Records"},
+    {"question": "Italy's Serie A most titles?", "options": ["Juventus", "Inter", "Milan", "Roma"], "correct": "Juventus", "category": "Serie A"},
+    {"question": "UCL most goals?", "options": ["Messi", "Ronaldo", "Lewandowski", "Benzema"], "correct": "Cristiano Ronaldo", "category": "UCL"},
+    {"question": "Germany World Cup wins?", "options": ["2", "3", "4", "5"], "correct": "4", "category": "World Cup"},
+    {"question": "Anfield is which club?", "options": ["Man United", "Liverpool", "Arsenal", "Chelsea"], "correct": "Liverpool", "category": "Stadiums"},
+]
+
+def load_questions():
+    """Get random 5 questions"""
+    return random.sample(QUESTIONS, 5)
+
+# TITLE
+st.title("⚽ FOOTBALL MASTER QUIZ")
+st.markdown("---")
+
+# SHOW START SCREEN OR QUIZ
+if not st.session_state.quiz_active:
+    # START SCREEN
+    st.markdown("### 🎯 Test Your Football Knowledge!")
+    
+    col1, col2, col3 = st.columns(3)
+    with col2:
+        if st.button("🚀 START QUIZ", use_container_width=True):
+            st.session_state.questions = load_questions()
+            st.session_state.quiz_active = True
+            st.session_state.score = 0
+            st.session_state.current_q = 0
+            st.session_state.user_answers = []
+            st.rerun()
+    
+    # Show stats
+    st.markdown("---")
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.info(f"📚 {len(QUESTIONS)}+ Questions")
+    with col2:
+        st.info("🏆 10+ Categories")
+    with col3:
+        st.info("⭐ All Difficulty Levels")
+        
+else:
+    # ACTIVE QUIZ
+    current = st.session_state.questions[st.session_state.current_q]
+    
+    # Progress bar
+    progress = (st.session_state.current_q + 1) / len(st.session_state.questions)
+    st.progress(progress)
+    
+    # Score display
+    st.markdown(f"""
+    <div class='score-box'>
+        <h3>⭐ SCORE: {st.session_state.score}</h3>
+        <p>Question {st.session_state.current_q + 1} of {len(st.session_state.questions)}</p>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Question card
+    st.markdown(f"""
+    <div class='quiz-card'>
+        <h2>❓ {current['question']}</h2>
+        <p>📂 Category: {current['category']}</p>
+    </div>
+    """, unsafe_allow_html=True)
+    
+    # Options
+    answer = st.radio("Select your answer:", current['options'], key=f"q{st.session_state.current_q}")
+    
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        if st.button("✅ SUBMIT ANSWER", use_container_width=True):
+            if answer == current['correct']:
+                st.session_state.score += 10
+                st.balloons()
+                st.success("🎉 CORRECT! +10 points!")
+            else:
+                st.error(f"❌ WRONG! Correct answer: {current['correct']}")
+            
+            # Save answer
+            st.session_state.user_answers.append({
+                'question': current['question'],
+                'user_answer': answer,
+                'correct_answer': current['correct'],
+                'is_correct': answer == current['correct']
+            })
+            
+            # Next question or finish
+            if st.session_state.current_q + 1 < len(st.session_state.questions):
+                st.session_state.current_q += 1
+                st.rerun()
+            else:
+                st.session_state.quiz_active = False
+                st.rerun()
+    
+    with col2:
+        if st.button("🚪 QUIT QUIZ", use_container_width=True):
+            st.session_state.quiz_active = False
+            st.rerun()
+
+# RESULTS SCREEN
+if not st.session_state.quiz_active and len(st.session_state.questions) > 0:
+    st.markdown("## 🎉 QUIZ COMPLETE! 🎉")
+    
+    # Calculate stats
+    correct_count = sum(1 for a in st.session_state.user_answers if a['is_correct'])
+    total = len(st.session_state.user_answers)
+    accuracy = (correct_count / total) * 100 if total > 0 else 0
+    
+    # Show results
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.metric("🏆 Final Score", f"{st.session_state.score}")
+    with col2:
+        st.metric("✅ Correct Answers", f"{correct_count}/{total}")
+    with col3:
+        st.metric("📊 Accuracy", f"{accuracy:.0f}%")
+    
+    # Review answers
+    st.markdown("### 📝 Review Your Answers")
+    for i, ans in enumerate(st.session_state.user_answers):
+        if ans['is_correct']:
+            st.success(f"✅ Q{i+1}: {ans['question']}\n👉 Your answer: {ans['user_answer']}")
+        else:
+            st.error(f"❌ Q{i+1}: {ans['question']}\n👉 Your answer: {ans['user_answer']}\n✅ Correct: {ans['correct_answer']}")
+    
+    # Play again button
+    if st.button("🔄 PLAY AGAIN", use_container_width=True):
+        st.session_state.questions = []
+        st.session_state.user_answers = []
+        st.rerun()
